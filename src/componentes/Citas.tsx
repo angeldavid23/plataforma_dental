@@ -18,11 +18,39 @@ const horaHabitual = () => {
   return /^\d{2}:\d{2}$/.test(guardada) ? guardada : '16:00';
 };
 
+// Los teléfonos de la demo son inventados, pero podrían ser de alguien: en su lugar se usa uno que escribe el visitante.
+const CLAVE_PRUEBA = 'demo.whatsapp';
+const esInventado = (numero: string) => numero.startsWith('502555001');
+
+function NumeroDePrueba({ onCerrar, onListo }: { onCerrar: () => void; onListo: (numero: string) => void }) {
+  const [telefono, setTelefono] = useState('');
+  const [error, setError] = useState('');
+  const abrir = (e: FormEvent) => {
+    e.preventDefault();
+    const numero = numeroWhatsApp(telefono);
+    if (!numero) return setError('Escribe un número de Guatemala de 8 dígitos.');
+    sessionStorage.setItem(CLAVE_PRUEBA, numero);
+    onListo(numero);
+  };
+  return (
+    <Dialogo titulo="Prueba el recordatorio" onCerrar={onCerrar}>
+      <form onSubmit={abrir} noValidate className="space-y-4">
+        <p>Los pacientes de la demo son inventados. Escribe tu número para ver cómo llega el mensaje.</p>
+        <Campo etiqueta="Tu número de WhatsApp" type="tel" autoComplete="tel-national" autoFocus placeholder="Ej.: 5555 5555"
+          value={telefono} onChange={(e) => setTelefono(e.target.value)} ayuda="No se guarda en ningún servidor." />
+        {error && <ErrorTexto>{error}</ErrorTexto>}
+        <button type="submit" className="btn btn-principal w-full">Abrir WhatsApp</button>
+      </form>
+    </Dialogo>
+  );
+}
+
 function BotonRecordar({ paciente, cita, onCambio }: { paciente: Titular; cita: Cita; onCambio: () => Promise<void> }) {
   const { fuente, base } = useClinica();
   const avisar = useAviso();
-  const numero = numeroWhatsApp(paciente.telefono);
-  if (!numero) {
+  const [pidiendo, setPidiendo] = useState(false);
+  const registrado = numeroWhatsApp(paciente.telefono);
+  if (!registrado) {
     return (
       <span className="text-rojo">{paciente.telefono ? 'Teléfono incompleto' : 'Sin teléfono'}</span>
     );
@@ -36,20 +64,30 @@ function BotonRecordar({ paciente, cita, onCambio }: { paciente: Titular; cita: 
       avisar('WhatsApp se abrió, pero no se pudo marcar el recordatorio.');
     }
   };
-  // Abre directo el chat del paciente. Los teléfonos inventados de la demo podrían ser de alguien:
-  // con esos, WhatsApp pide elegir el contacto.
-  const inventado = base !== '' && numero.startsWith('502555001');
-  const enlace = enlaceWhatsApp(inventado ? null : numero, mensajeRecordatorio(paciente.nombre_completo, cita, diaDeHoy()));
+  const numero = base && esInventado(registrado) ? sessionStorage.getItem(CLAVE_PRUEBA) : registrado;
+  const enlace = (n: string) => enlaceWhatsApp(n, mensajeRecordatorio(paciente.nombre_completo, cita, diaDeHoy()));
   const hecho = Boolean(cita.notificacion_enviada);
 
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
       {hecho && <span className="font-semibold text-quirofano">Recordatorio abierto</span>}
-      <a href={enlace} target="_blank" rel="noopener noreferrer" onClick={marcar}
+      <a href={numero ? enlace(numero) : '#'} target="_blank" rel="noopener noreferrer"
+        onClick={(e) => {
+          if (numero) return void marcar();
+          e.preventDefault();
+          setPidiendo(true);
+        }}
         className={hecho ? 'btn-texto inline-flex min-h-11 items-center' : 'btn btn-principal px-3'}
         aria-label={`${hecho ? 'Abrir de nuevo el recordatorio' : 'Recordar por WhatsApp'} a ${paciente.nombre_completo}`}>
         {hecho ? 'Abrir de nuevo' : <><MessageCircle size={19} aria-hidden /> Recordar por WhatsApp</>}
       </a>
+      {pidiendo && (
+        <NumeroDePrueba onCerrar={() => setPidiendo(false)} onListo={(n) => {
+          window.open(enlace(n), '_blank', 'noopener,noreferrer');
+          setPidiendo(false);
+          void marcar();
+        }} />
+      )}
     </div>
   );
 }

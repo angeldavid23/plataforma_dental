@@ -47,9 +47,9 @@ export function mensajeRecordatorio(nombre: string, cita: Pick<Cita, 'fecha_cita
     + `Puede acercarse a partir de ${horaHablada(hora)}. Si no puede asistir, por favor avísenos por este medio.`;
 }
 
-/** Sin número, WhatsApp deja elegir el contacto. */
-export const enlaceWhatsApp = (numero: string | null, mensaje: string) =>
-  `https://wa.me/${numero ?? ''}?text=${encodeURIComponent(mensaje)}`;
+/** Abre directo el chat de ese número, con el mensaje ya escrito. */
+export const enlaceWhatsApp = (numero: string, mensaje: string) =>
+  `https://wa.me/${numero}?text=${encodeURIComponent(mensaje)}`;
 
 /** La primera cita de hoy en adelante. Las anteriores quedan como historial. */
 export function proximaCita(citas: Cita[], hoy: string): Cita | null {
