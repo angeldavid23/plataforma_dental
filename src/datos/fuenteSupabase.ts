@@ -2,6 +2,7 @@ import { supabase } from '../lib/supabase';
 import {
   calcularSaldo, completarAntecedentes, escribirEstado, leerDiente, planOdontograma, validarAbono,
 } from '../lib/reglas';
+import { unirFecha } from '../lib/citas';
 import type { Abono, Dientes, Expediente, FuenteDatos, PacienteResumen } from './tipos';
 
 interface Respuesta<T> {
@@ -43,14 +44,14 @@ export const fuenteSupabase: FuenteDatos = {
     return pedir<PacienteResumen[]>(
       supabase
         .from('pacientes')
-        .select('id, nombre_completo, telefono, creado_en, tratamientos (*)')
+        .select('id, nombre_completo, telefono, creado_en, tratamientos (*), citas (*)')
         .order('creado_en', { ascending: false }),
     );
   },
 
   async obtenerExpediente(id) {
     const fila = await pedir<FilaPaciente>(
-      supabase.from('pacientes').select('*, tratamientos (*), odontograma (*)').eq('id', id).maybeSingle(),
+      supabase.from('pacientes').select('*, tratamientos (*), citas (*), odontograma (*)').eq('id', id).maybeSingle(),
     );
     if (!fila) throw new Error('Este paciente no existe.');
     const { odontograma, ...paciente } = fila;
@@ -132,5 +133,19 @@ export const fuenteSupabase: FuenteDatos = {
     if (problema) throw new Error(problema);
     // La base de datos descuenta el saldo del tratamiento al recibir el abono.
     await pedir(supabase.from('abonos').insert({ tratamiento_id: tratamientoId, monto }));
+  },
+
+  async guardarCita(pacienteId, citaId, { dia, hora, motivo }) {
+    const fila = { fecha_cita: unirFecha(dia, hora), motivo: motivo || null, notificacion_enviada: false };
+    if (citaId) await pedirCambio(supabase.from('citas').update(fila).eq('id', citaId).select('id'));
+    else await pedir(supabase.from('citas').insert({ paciente_id: pacienteId, ...fila }));
+  },
+
+  async marcarRecordatorio(citaId) {
+    await pedirCambio(supabase.from('citas').update({ notificacion_enviada: true }).eq('id', citaId).select('id'));
+  },
+
+  async cancelarCita(citaId) {
+    await pedirCambio(supabase.from('citas').delete().eq('id', citaId).select('id'));
   },
 };

@@ -1,5 +1,6 @@
 import { calcularSaldo, completarAntecedentes, validarAbono } from '../lib/reglas';
-import type { Abono, Dientes, Expediente, FuenteDatos, Trazo, Tratamiento } from './tipos';
+import { diaDeHoy, sumarDias, unirFecha } from '../lib/citas';
+import type { Abono, Cita, Dientes, Expediente, FuenteDatos, Trazo, Tratamiento } from './tipos';
 
 const haceDias = (d: number) => new Date(Date.now() - d * 86_400_000).toISOString();
 
@@ -22,6 +23,8 @@ interface Semilla {
   info?: Record<string, string>;
   medica?: Record<string, boolean | string>;
   dientes?: Dientes;
+  /** Días que faltan para la próxima cita. */
+  citaEn?: number;
   tratamientos: [servicio: string, costo: number, abonos: number[]][];
 }
 
@@ -31,6 +34,7 @@ const SEMILLAS: Semilla[] = [
     nombre: 'Lucía Ejemplo Morales',
     telefono: '5550-0101',
     dias: 12,
+    citaEn: 1,
     info: { direccion: '4a calle 12-30, zona 1', ciudad: 'Quetzaltenango', fecha_nacimiento: '1991-06-14', ocupacion: 'Maestra' },
     medica: { alergia_anestesicos: true, presion_alta: true, observaciones: 'Usar anestésico sin vasoconstrictor.' },
     dientes: {
@@ -40,11 +44,11 @@ const SEMILLAS: Semilla[] = [
     },
     tratamientos: [['Corona de zirconio', 3200, [1000, 800]], ['Resina pieza 3', 450, []]],
   },
-  { nombre: 'Marco Prueba Castillo', telefono: '5550-0102', dias: 26, medica: { asma: true }, tratamientos: [['Ortodoncia', 9500, [2500, 750, 750]]] },
+  { nombre: 'Marco Prueba Castillo', telefono: '5550-0102', dias: 26, citaEn: 1, medica: { asma: true }, tratamientos: [['Ortodoncia', 9500, [2500, 750, 750]]] },
   { nombre: 'Elena Muestra Xicará', telefono: '5550-0103', dias: 31, tratamientos: [['Limpieza dental', 350, [350]]] },
-  { nombre: 'Julio Ficticio Barrios', telefono: '5550-0104', dias: 39, tratamientos: [['Prótesis parcial superior', 4800, [2400]]] },
+  { nombre: 'Julio Ficticio Barrios', telefono: '5550-0104', dias: 39, citaEn: 6, tratamientos: [['Prótesis parcial superior', 4800, [2400]]] },
   { nombre: 'Rosa Demo Aguilar', telefono: '5550-0105', dias: 48, tratamientos: [['Endodoncia', 1800, [900, 900]]] },
-  { nombre: 'Iván Simulado Tzoc', telefono: '5550-0106', dias: 60, tratamientos: [['Extracción de cordal', 650, [300]]] },
+  { nombre: 'Iván Simulado Tzoc', telefono: '5550-0106', dias: 60, citaEn: 0, tratamientos: [['Extracción de cordal', 650, [300]]] },
 ];
 
 /** Vive solo en la memoria del navegador: al recargar vuelve al inicio. */
@@ -70,6 +74,10 @@ export function crearFuenteDemo(): FuenteDatos {
       id, nombre_completo: s.nombre, telefono: s.telefono, creado_en: haceDias(s.dias), tratamientos,
       antecedentes: completarAntecedentes({ infoGeneral: s.info, historiaMedica: s.medica }),
       dientes: s.dientes ?? {},
+      citas: s.citaEn === undefined ? [] : [{
+        id: nuevoId(), paciente_id: id, fecha_cita: unirFecha(sumarDias(diaDeHoy(), s.citaEn), '16:00'),
+        motivo: s.tratamientos[0][0], notificacion_enviada: false,
+      }],
     });
   }
 
@@ -84,6 +92,12 @@ export function crearFuenteDemo(): FuenteDatos {
     return t;
   };
 
+  const cita = (id: string): Cita => {
+    const c = pacientes.flatMap((p) => p.citas).find((x) => x.id === id);
+    if (!c) throw new Error('Esta cita ya no existe.');
+    return c;
+  };
+
   return {
     listarPacientes: async () => structuredClone(pacientes),
     obtenerExpediente: async (id) => structuredClone(paciente(id)),
@@ -91,7 +105,7 @@ export function crearFuenteDemo(): FuenteDatos {
       const id = nuevoId();
       pacientes.unshift({
         id, nombre_completo: nombre, telefono, creado_en: new Date().toISOString(),
-        tratamientos: [], antecedentes: completarAntecedentes(null), dientes: {},
+        tratamientos: [], citas: [], antecedentes: completarAntecedentes(null), dientes: {},
       });
       return id;
     },
@@ -118,6 +132,18 @@ export function crearFuenteDemo(): FuenteDatos {
       if (problema) throw new Error(problema);
       abonos.push({ id: nuevoId(), tratamiento_id: id, monto, fecha_pago: new Date().toISOString() });
       t.saldo_pendiente = Math.round((t.saldo_pendiente - monto) * 100) / 100;
+    },
+    async guardarCita(pacienteId, citaId, { dia, hora, motivo }) {
+      const datos = { fecha_cita: unirFecha(dia, hora), motivo: motivo || null, notificacion_enviada: false };
+      if (citaId) Object.assign(cita(citaId), datos);
+      else paciente(pacienteId).citas.push({ id: nuevoId(), paciente_id: pacienteId, ...datos });
+    },
+    async marcarRecordatorio(citaId) {
+      cita(citaId).notificacion_enviada = true;
+    },
+    async cancelarCita(citaId) {
+      const p = paciente(cita(citaId).paciente_id);
+      p.citas = p.citas.filter((c) => c.id !== citaId);
     },
   };
 }

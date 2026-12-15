@@ -5,6 +5,7 @@ import type { Antecedentes, Dientes, Expediente as Datos } from '../datos/tipos'
 import { mensajeDe, useAviso, useClinica } from '../datos/contexto';
 import { alertasMedicas } from '../lib/reglas';
 import { Campo, Cargando, Dialogo, ErrorTexto } from '../componentes/Base';
+import { CitaDelPaciente } from '../componentes/Citas';
 import { Historia } from '../componentes/Historia';
 import { Odontograma } from '../componentes/Odontograma';
 import { Tratamientos } from '../componentes/Tratamientos';
@@ -76,10 +77,11 @@ function Editor({ inicial, recargar }: { inicial: Datos; recargar: () => Promise
     setEnviando(false);
   };
 
-  const refrescarTratamientos = async () => {
+  /** Trae lo que se guarda al momento, sin tocar los cambios pendientes del formulario. */
+  const refrescar = async () => {
     try {
-      const { tratamientos } = await recargar();
-      setPaciente((p) => ({ ...p, tratamientos }));
+      const { tratamientos, citas } = await recargar();
+      setPaciente((p) => ({ ...p, tratamientos, citas }));
     } catch (e) {
       setError(mensajeDe(e));
     }
@@ -107,6 +109,8 @@ function Editor({ inicial, recargar }: { inicial: Datos; recargar: () => Promise
           <span><strong>Antes de atender:</strong> {alertas.join(', ')}</span>
         </p>
       )}
+
+      <CitaDelPaciente paciente={paciente} onCambio={refrescar} />
 
       <div role="group" aria-label="Secciones del expediente" className="mb-6 mt-6 flex overflow-x-auto [scrollbar-width:none] border-b border-linea">
         {PESTANAS.map((p) => (
@@ -136,7 +140,7 @@ function Editor({ inicial, recargar }: { inicial: Datos; recargar: () => Promise
           <Odontograma dientes={form.dientes} onCambio={(dientes) => setForm({ ...form, dientes })} />
         )}
       </fieldset>
-      {pestana === 'Tratamientos' && <Tratamientos paciente={paciente} onCambio={refrescarTratamientos} />}
+      {pestana === 'Tratamientos' && <Tratamientos paciente={paciente} onCambio={refrescar} />}
 
       {(pendiente || error) && (
         <div className="fixed inset-x-0 bottom-0 z-40 border-t border-linea bg-white px-4 py-3 shadow-[0_-4px_16px_rgb(10_60_54/0.1)] sm:px-6">

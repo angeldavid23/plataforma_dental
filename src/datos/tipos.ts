@@ -36,12 +36,29 @@ export interface Abono {
   fecha_pago: string;
 }
 
+export interface Cita {
+  id: string;
+  paciente_id: string;
+  /** Día de la cita y hora desde la que el paciente puede llegar. */
+  fecha_cita: string;
+  motivo: string | null;
+  /** Se marca al abrir el recordatorio en WhatsApp; la app no puede saber si se envió. */
+  notificacion_enviada: boolean | null;
+}
+
+export interface DatosCita {
+  dia: string;
+  hora: string;
+  motivo: string;
+}
+
 export interface PacienteResumen {
   id: string;
   nombre_completo: string;
   telefono: string | null;
   creado_en: string;
   tratamientos: Tratamiento[];
+  citas: Cita[];
 }
 
 export interface Expediente extends PacienteResumen {
@@ -72,4 +89,8 @@ export interface FuenteDatos {
   editarTratamiento(id: string, datos: DatosTratamiento): Promise<void>;
   listarAbonos(tratamientoId: string): Promise<Abono[]>;
   registrarAbono(tratamientoId: string, monto: number): Promise<void>;
+  /** Con `citaId` cambia esa cita; sin él, crea una. Al cambiar el día o la hora hay que recordarla de nuevo. */
+  guardarCita(pacienteId: string, citaId: string | null, datos: DatosCita): Promise<void>;
+  marcarRecordatorio(citaId: string): Promise<void>;
+  cancelarCita(citaId: string): Promise<void>;
 }

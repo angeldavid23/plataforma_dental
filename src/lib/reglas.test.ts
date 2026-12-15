@@ -46,6 +46,7 @@ describe('pacientes', () => {
   const p = (nombre_completo: string, telefono: string | null, saldo: number): PacienteResumen => ({
     id: nombre_completo, nombre_completo, telefono, creado_en: '',
     tratamientos: [{ id: '1', paciente_id: '1', nombre_servicio: 's', costo_total: 10, saldo_pendiente: saldo }],
+    citas: [],
   });
   const lista = [p('José Pérez', '5555-0101', 5), p('Ana Ruiz', null, 0)];
 
