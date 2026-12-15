@@ -123,15 +123,22 @@ function Grupo({ titulo, citas, vacio, onCambio }: {
   );
 }
 
-/** Resumen de la pantalla principal. No aparece mientras nadie tenga una cita. */
+/** Citas de hoy, de mañana y las siguientes, con su recordatorio. */
 export function CitasProximas({ pacientes, onCambio }: { pacientes: PacienteResumen[]; onCambio: () => Promise<void> }) {
   const { base } = useClinica();
   const { hoy, manana, despues } = agenda(pacientes, diaDeHoy());
-  if (!hoy.length && !manana.length && !despues.length) return null;
+  if (!hoy.length && !manana.length && !despues.length) {
+    return (
+      <div className="panel px-5 py-16 text-center">
+        <p className="text-lg font-bold">No hay citas programadas</p>
+        <p className="mt-1 text-tinta-suave">Abre el expediente de un paciente y pulsa «Programar cita».</p>
+      </div>
+    );
+  }
   const faltan = manana.filter((c) => !c.cita.notificacion_enviada && numeroWhatsApp(c.paciente.telefono)).length;
 
   return (
-    <section aria-labelledby="citas" className="panel mb-7 divide-y divide-linea overflow-hidden">
+    <section aria-labelledby="citas" className="panel divide-y divide-linea overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-x-5 bg-menta px-4 py-3 sm:px-5">
         <h2 id="citas" className="flex items-center gap-2 text-xl font-bold"><CalendarDays size={22} aria-hidden /> Citas</h2>
         {manana.length > 0 && (

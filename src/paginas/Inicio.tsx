@@ -6,7 +6,6 @@ import { mensajeDe, useClinica } from '../datos/contexto';
 import { filtrarPacientes, quetzales, saldoTotal } from '../lib/reglas';
 import { Cargando, ErrorTexto } from '../componentes/Base';
 import { AbonoDialogo } from '../componentes/AbonoDialogo';
-import { CitasProximas } from '../componentes/Citas';
 import { NuevoPaciente } from '../componentes/NuevoPaciente';
 
 function resumenTratamientos({ tratamientos }: PacienteResumen): string {
@@ -37,12 +36,6 @@ export function Inicio() {
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- el estado cambia cuando responde el servidor
     void cargar();
-    // Si la página queda abierta de un día a otro, al volver muestra las citas correctas.
-    const alVolver = () => {
-      if (document.visibilityState === 'visible') void cargar();
-    };
-    document.addEventListener('visibilitychange', alVolver);
-    return () => document.removeEventListener('visibilitychange', alVolver);
   }, [cargar]);
 
   if (!pacientes) {
@@ -73,6 +66,7 @@ export function Inicio() {
               </>
             ) : 'No hay saldos pendientes'}
           </p>
+          <Link to={`${base}/recordatorios`} className="btn-texto mt-1 inline-flex min-h-11 items-center">Recordatorios de cita</Link>
         </div>
         <button type="button" onClick={() => setCreando(true)} className="btn btn-principal max-sm:w-full">
           <UserPlus size={20} aria-hidden /> Nuevo paciente
@@ -80,8 +74,6 @@ export function Inicio() {
       </div>
 
       {error && <div className="mb-5"><ErrorTexto>{error}</ErrorTexto></div>}
-
-      <CitasProximas pacientes={pacientes} onCambio={cargar} />
 
       <div className="mb-4 flex flex-wrap gap-3">
         <div className="relative min-w-0 grow basis-72">

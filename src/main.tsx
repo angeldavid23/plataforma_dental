@@ -4,12 +4,14 @@ import { createBrowserRouter, Link, RouterProvider } from 'react-router-dom';
 import { Avisos, Cargando } from './componentes/Base';
 import { Inicio } from './paginas/Inicio';
 import { Expediente } from './paginas/Expediente';
+import { Recordatorios } from './paginas/Recordatorios';
 import '@fontsource-variable/atkinson-hyperlegible-next/wght.css';
 import './index.css';
 
 const pantallas = () => [
   { index: true, element: <Inicio /> },
   { path: 'pacientes/:id', element: <Expediente /> },
+  { path: 'recordatorios', element: <Recordatorios /> },
 ];
 
 // La demo y la clínica se descargan por separado: la demo no incluye la conexión a Supabase.
