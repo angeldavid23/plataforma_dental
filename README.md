@@ -1,73 +1,32 @@
-# React + TypeScript + Vite
+# Clínica Dental
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Expedientes, odontogramas, tratamientos y abonos para una clínica dental.
 
-Currently, two official plugins are available:
+- **App:** https://plataforma-dental.vercel.app (requiere cuenta)
+- **Demo con pacientes inventados:** https://plataforma-dental.vercel.app/demo
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Tecnología
 
-## React Compiler
+React 19, TypeScript, Vite, Tailwind CSS 4, Konva para el dibujo del odontograma y Supabase (Postgres, autenticación y reglas de acceso por fila).
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Estructura
 
-## Expanding the ESLint configuration
+- `src/datos`: interfaz `FuenteDatos` con dos versiones, Supabase y demo en memoria.
+- `src/acceso`: inicio de sesión, recuperación y cambio de contraseña.
+- `src/paginas` y `src/componentes`: pantallas.
+- `src/lib/reglas.ts`: cálculos de saldo, validaciones y lectura del odontograma.
+- `supabase/seguridad.sql`: reglas de acceso de la base de datos.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## Desarrollo
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install
+npm run dev
+npm test
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Para publicar y entregar la app, sigue [docs/ENTREGA.md](docs/ENTREGA.md).
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Derechos
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+© 2026 Desarrolladora JUDA. Todos los derechos reservados.

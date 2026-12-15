@@ -1,5 +1,107 @@
 @import "tailwindcss";
 
-:root {
-  background-color: #0f172a; /* Un gris muy claro para que veas el contraste */
+@theme {
+  --font-sans: "Atkinson Hyperlegible Next Variable", system-ui, sans-serif;
+  --color-quirofano: #0e4f47;
+  --color-quirofano-oscuro: #0a3c36;
+  --color-menta: #e3efea;
+  --color-menta-fuerte: #c4dcd3;
+  --color-porcelana: #f6f9f8;
+  --color-tinta: #14302c;
+  --color-tinta-suave: #4d6661;
+  --color-linea: #d3e0db;
+  --color-rojo: #b93a32;
+  --color-rojo-suave: #fbeae8;
+  --color-azul: #2b62c4;
+  --color-azul-suave: #e4ecfa;
+}
+
+@layer base {
+  body {
+    background: var(--color-porcelana);
+    color: var(--color-tinta);
+    font-size: 1.0625rem;
+    line-height: 1.5;
+  }
+  button,
+  summary,
+  select {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-azul);
+    outline-offset: 2px;
+  }
+  dialog::backdrop {
+    background: rgb(10 60 54 / 0.55);
+  }
+}
+
+@layer components {
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    border: 1px solid transparent;
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+  .btn:disabled {
+    opacity: 0.55;
+  }
+  .btn-principal {
+    background: var(--color-quirofano);
+    color: white;
+  }
+  .btn-principal:hover:not(:disabled) {
+    background: var(--color-quirofano-oscuro);
+  }
+  .btn-borde {
+    background: white;
+    border-color: #9db8b0;
+    color: var(--color-quirofano);
+  }
+  .btn-borde:hover:not(:disabled) {
+    background: var(--color-menta);
+  }
+  .btn-texto {
+    color: var(--color-quirofano);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    font-weight: 600;
+  }
+  .campo {
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid #8ca69e;
+    border-radius: 0.5rem;
+    background: white;
+    color: var(--color-tinta);
+  }
+  .campo::placeholder {
+    color: #6b827c;
+  }
+  .panel {
+    background: white;
+    border: 1px solid var(--color-linea);
+    border-radius: 0.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }
