@@ -5,7 +5,7 @@ import type { Cita, PacienteResumen } from '../datos/tipos';
 import { mensajeDe, useAviso, useClinica } from '../datos/contexto';
 import {
   agenda, diaDeHoy, diaLargo, enlaceWhatsApp, horaHablada, mensajeRecordatorio, numeroWhatsApp, proximaCita,
-  separarFecha, type CitaDePaciente,
+  recordatoriosPendientes, separarFecha, type CitaDePaciente,
 } from '../lib/citas';
 import { Campo, Dialogo, ErrorTexto } from './Base';
 
@@ -135,16 +135,16 @@ export function CitasProximas({ pacientes, onCambio }: { pacientes: PacienteResu
       </div>
     );
   }
-  const faltan = manana.filter((c) => !c.cita.notificacion_enviada && numeroWhatsApp(c.paciente.telefono)).length;
+  const faltan = recordatoriosPendientes(pacientes, diaDeHoy());
 
   return (
     <section aria-labelledby="citas" className="panel divide-y divide-linea overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-x-5 bg-menta px-4 py-3 sm:px-5">
         <h2 id="citas" className="flex items-center gap-2 text-xl font-bold"><CalendarDays size={22} aria-hidden /> Citas</h2>
-        {manana.length > 0 && (
+        {hoy.length + manana.length > 0 && (
           <p className="font-semibold">
             {faltan === 0 ? 'No quedan recordatorios por abrir'
-              : faltan === 1 ? 'Falta 1 recordatorio para mañana' : `Faltan ${faltan} recordatorios para mañana`}
+              : faltan === 1 ? 'Falta 1 recordatorio' : `Faltan ${faltan} recordatorios`}
           </p>
         )}
       </div>

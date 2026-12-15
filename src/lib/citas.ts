@@ -79,3 +79,9 @@ export function agenda(pacientes: PacienteResumen[], hoy: string) {
     despues: todas.filter((c) => c.dia > manana),
   };
 }
+
+/** Citas de hoy y de mañana que faltan por recordar: sin aviso abierto y con un teléfono válido. */
+export function recordatoriosPendientes(pacientes: PacienteResumen[], dia: string): number {
+  const { hoy, manana } = agenda(pacientes, dia);
+  return [...hoy, ...manana].filter((c) => !c.cita.notificacion_enviada && numeroWhatsApp(c.paciente.telefono)).length;
+}

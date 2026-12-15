@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Banknote, FolderOpen, Search, UserPlus } from 'lucide-react';
 import type { PacienteResumen } from '../datos/tipos';
 import { mensajeDe, useClinica } from '../datos/contexto';
+import { diaDeHoy, recordatoriosPendientes } from '../lib/citas';
 import { filtrarPacientes, quetzales, saldoTotal } from '../lib/reglas';
 import { Cargando, ErrorTexto } from '../componentes/Base';
 import { AbonoDialogo } from '../componentes/AbonoDialogo';
@@ -36,6 +37,12 @@ export function Inicio() {
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- el estado cambia cuando responde el servidor
     void cargar();
+    // Si la página queda abierta de un día a otro, al volver actualiza los recordatorios que faltan.
+    const alVolver = () => {
+      if (document.visibilityState === 'visible') void cargar();
+    };
+    document.addEventListener('visibilitychange', alVolver);
+    return () => document.removeEventListener('visibilitychange', alVolver);
   }, [cargar]);
 
   if (!pacientes) {
@@ -49,6 +56,7 @@ export function Inicio() {
   }
 
   const conSaldo = pacientes.filter((p) => saldoTotal(p) > 0);
+  const porRecordar = recordatoriosPendientes(pacientes, diaDeHoy());
   const visibles = filtrarPacientes(pacientes, busqueda, soloConSaldo);
   const filtro = (activo: boolean) =>
     `min-h-11 rounded-md px-4 font-semibold ${activo ? 'bg-quirofano text-white' : 'hover:bg-menta'}`;
@@ -66,7 +74,11 @@ export function Inicio() {
               </>
             ) : 'No hay saldos pendientes'}
           </p>
-          <Link to={`${base}/recordatorios`} className="btn-texto mt-1 inline-flex min-h-11 items-center">Recordatorios de cita</Link>
+          <Link to={`${base}/recordatorios`} className="btn-texto mt-1 inline-flex min-h-11 items-center">
+            Recordatorios de cita{porRecordar > 0 && (
+              <>&nbsp;({porRecordar}<span className="sr-only"> {porRecordar === 1 ? 'pendiente' : 'pendientes'}</span>)</>
+            )}
+          </Link>
         </div>
         <button type="button" onClick={() => setCreando(true)} className="btn btn-principal max-sm:w-full">
           <UserPlus size={20} aria-hidden /> Nuevo paciente

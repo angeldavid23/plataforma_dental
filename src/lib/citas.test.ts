@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { Cita, PacienteResumen } from '../datos/tipos';
 import {
-  agenda, diaDeHoy, enlaceWhatsApp, horaHablada, mensajeRecordatorio, numeroWhatsApp, proximaCita, separarFecha,
-  sumarDias, unirFecha,
+  agenda, diaDeHoy, enlaceWhatsApp, horaHablada, mensajeRecordatorio, numeroWhatsApp, proximaCita,
+  recordatoriosPendientes, separarFecha, sumarDias, unirFecha,
 } from './citas';
 
 const cita = (dia: string, hora = '16:00', id = dia): Cita => ({
@@ -76,5 +76,16 @@ describe('agenda', () => {
     expect(a.hoy.map((c) => c.paciente.id)).toEqual(['Hoy']);
     expect(a.manana.map((c) => c.paciente.id)).toEqual(['Ana', 'Zoe']);
     expect(a.despues.map((c) => c.paciente.id)).toEqual(['Luego']);
+  });
+  it('cuenta los avisos de hoy y de mañana que se pueden enviar y faltan', () => {
+    const con = (telefono: string | null, c: Cita) => ({ ...paciente('x', c), telefono });
+    expect(recordatoriosPendientes([
+      con('5550-0101', cita('2026-12-16')),
+      con('5550-0102', { ...cita('2026-12-16'), notificacion_enviada: true }),
+      con(null, cita('2026-12-16')),
+      con('5550-0103', cita('2026-12-15')),
+      con('5550-0105', { ...cita('2026-12-15'), notificacion_enviada: true }),
+      con('5550-0104', cita('2026-12-17')),
+    ], '2026-12-15')).toBe(2);
   });
 });
