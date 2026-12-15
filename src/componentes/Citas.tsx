@@ -36,8 +36,10 @@ function BotonRecordar({ paciente, cita, onCambio }: { paciente: Titular; cita: 
       avisar('WhatsApp se abrió, pero no se pudo marcar el recordatorio.');
     }
   };
-  // Los teléfonos de la demo son inventados, pero podrían existir: ahí WhatsApp pide elegir el contacto.
-  const enlace = enlaceWhatsApp(base ? null : numero, mensajeRecordatorio(paciente.nombre_completo, cita, diaDeHoy()));
+  // Abre directo el chat del paciente. Los teléfonos inventados de la demo podrían ser de alguien:
+  // con esos, WhatsApp pide elegir el contacto.
+  const inventado = base !== '' && numero.startsWith('502555001');
+  const enlace = enlaceWhatsApp(inventado ? null : numero, mensajeRecordatorio(paciente.nombre_completo, cita, diaDeHoy()));
   const hecho = Boolean(cita.notificacion_enviada);
 
   return (
